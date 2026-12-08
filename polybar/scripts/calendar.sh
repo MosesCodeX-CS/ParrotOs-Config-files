@@ -2,10 +2,13 @@
 
 set -euo pipefail
 
-# Try gsimplecal first (lightweight calendar)
+# Try gsimplecal first (lightweight calendar). Click again to close it.
 if command -v gsimplecal >/dev/null 2>&1; then
-  pkill gsimplecal 2>/dev/null || true
-  gsimplecal &
+  if pgrep -u "$UID" -x gsimplecal >/dev/null; then
+    pkill -u "$UID" -x gsimplecal
+  else
+    setsid -f gsimplecal >/dev/null 2>&1
+  fi
   exit 0
 fi
 
@@ -22,6 +25,10 @@ if command -v zenity >/dev/null 2>&1; then
 fi
 
 # Fallback: show calendar in notification
+if ! command -v cal >/dev/null 2>&1; then
+  notify-send -u normal "Calendar" "No calendar app found.\nInstall one: sudo apt install gsimplecal ncal"
+  exit 0
+fi
 CAL_OUTPUT=$(cal -3)
 
 if command -v notify-send >/dev/null 2>&1; then

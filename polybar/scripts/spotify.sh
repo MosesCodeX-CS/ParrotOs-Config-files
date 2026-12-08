@@ -3,8 +3,7 @@
 set -euo pipefail
 
 if ! command -v playerctl >/dev/null 2>&1; then
-  echo "No playerctl"
-  exit 0
+  exit 0   # print nothing -> polybar hides the module
 fi
 
 PLAYER="playerctld"
@@ -16,18 +15,20 @@ fi
 STATUS=$(playerctl -p "$PLAYER" status 2>/dev/null || echo "Stopped")
 
 if [[ "$STATUS" == "Stopped" ]]; then
-  echo "No music"
-  exit 0
+  exit 0   # print nothing -> polybar hides the module
 fi
+
+ICON="󰐊"
+[[ "$STATUS" == "Paused" ]] && ICON="󰏤"
 
 ARTIST=$(playerctl -p "$PLAYER" metadata artist 2>/dev/null || echo "")
 TITLE=$(playerctl -p "$PLAYER" metadata title 2>/dev/null || echo "")
 
 if [ -n "$ARTIST" ] && [ -n "$TITLE" ]; then
-  echo "$ARTIST - $TITLE"
+  echo "$ICON $ARTIST - $TITLE"
 elif [ -n "$TITLE" ]; then
-  echo "$TITLE"
+  echo "$ICON $TITLE"
 else
-  echo "Playing"
+  echo "$ICON Playing"
 fi
 
