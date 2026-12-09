@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Live network speed for polybar (custom/script with tail = true).
 #
-#   󰤨 ▁▂▃▅▇█▆▃▂▁  󰇚 12.4Mbps  󰕒 820Kbps
+#   󰤨 ▁▂▃▅▇█▆▃▂▁  󰇚 12.4M  󰕒 820K      (bits per second)
 #
 # - follows whichever interface holds the default route (Wi-Fi or ethernet)
 # - icon: Wi-Fi signal strength, ethernet, or red "offline"
@@ -25,17 +25,17 @@ WIFI_ICONS=(󰤯 󰤟 󰤢 󰤥 󰤨)
 hist=()
 for ((i = 0; i < HIST; i++)); do hist+=(0); done
 
-# kbps -> "820Kbps" / "12.4Mbps" / "1.2Gbps", fixed width so the bar doesn't jump
+# kbps -> "820K" / "12.4M" / "1.2G" (bits/s), fixed width so the bar doesn't jump
 fmt() {
     local k=$1 out
     if ((k >= 1000000)); then
-        local g=$((k / 100000)); out="${g:0:-1}.${g: -1}Gbps"
+        local g=$((k / 100000)); out="${g:0:-1}.${g: -1}G"
     elif ((k >= 1000)); then
-        local m=$((k / 100)); out="${m:0:-1}.${m: -1}Mbps"
+        local m=$((k / 100)); out="${m:0:-1}.${m: -1}M"
     else
-        out="${k}Kbps"
+        out="${k}K"
     fi
-    printf '%8s' "$out"
+    printf '%6s' "$out"
 }
 
 default_iface() {

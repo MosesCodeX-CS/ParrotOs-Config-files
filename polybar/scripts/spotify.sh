@@ -1,34 +1,42 @@
 #!/usr/bin/env bash
+# Polybar music pill: shows only real media players (Spotify, VLC, mpv, ...).
+# Browser tabs (WhatsApp Web, YouTube, ...) report as players too; they are ignored.
+# Prints nothing when no real player is playing or paused -> polybar hides the module.
 
-set -euo pipefail
+set -uo pipefail
 
-if ! command -v playerctl >/dev/null 2>&1; then
-  exit 0   # print nothing -> polybar hides the module
-fi
+command -v playerctl >/dev/null 2>&1 || exit 0
 
-PLAYER="playerctld"
+# player names to ignore (prefix match on `playerctl -l` names)
+IGNORE='^(firefox|chromium|chrome|google-chrome|brave|vivaldi|opera|microsoft-edge|plasma-browser-integration|kdeconnect)'
 
-if ! playerctl -p "$PLAYER" status >/dev/null 2>&1; then
-  PLAYER="spotify"
-fi
+player=""
+fallback=""
+while read -r p; do
+    [ -z "$p" ] && continue
+    [[ $p =~ $IGNORE ]] && continue
+    st=$(playerctl -p "$p" status 2>/dev/null) || continue
+    if [ "$st" = "Playing" ]; then player=$p; break; fi
+    [ "$st" = "Paused" ] && [ -z "$fallback" ] && fallback=$p
+done < <(playerctl -l 2>/dev/null)
 
-STATUS=$(playerctl -p "$PLAYER" status 2>/dev/null || echo "Stopped")
+player=${player:-$fallback}
+[ -z "$player" ] && exit 0
 
-if [[ "$STATUS" == "Stopped" ]]; then
-  exit 0   # print nothing -> polybar hides the module
-fi
-
+STATUS=$(playerctl -p "$player" status 2>/dev/null)
 ICON="󰐊"
 [[ "$STATUS" == "Paused" ]] && ICON="󰏤"
 
-ARTIST=$(playerctl -p "$PLAYER" metadata artist 2>/dev/null || echo "")
-TITLE=$(playerctl -p "$PLAYER" metadata title 2>/dev/null || echo "")
+ARTIST=$(playerctl -p "$player" metadata artist 2>/dev/null || true)
+TITLE=$(playerctl -p "$player" metadata title 2>/dev/null || true)
 
 if [ -n "$ARTIST" ] && [ -n "$TITLE" ]; then
-  echo "$ICON $ARTIST - $TITLE"
+    text="$ARTIST - $TITLE"
 elif [ -n "$TITLE" ]; then
-  echo "$ICON $TITLE"
+    text="$TITLE"
 else
-  echo "$ICON Playing"
+    text="Playing"
 fi
+[ ${#text} -gt 30 ] && text="${text:0:29}…"
 
+echo "$ICON $text"
