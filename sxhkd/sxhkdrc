@@ -1,0 +1,173 @@
+# sxhkd keybindings for bspwm (Tokyo Night polybar setup)
+# Reload this file: super + Escape    Reload bspwm: super + alt + r
+# Note: in sxhkd, { } in a command expand to alternatives, so commands avoid them.
+
+########################################
+### RELOAD & QUIT
+########################################
+# Reload sxhkd
+super + Escape
+    pkill -USR1 -x sxhkd
+
+# Quit bspwm (log out) / reload bspwm
+super + alt + {q,r}
+    bspc {quit,wm -r}
+
+# Close focused window (gracefully)
+super + q
+    bspc node -c
+
+# Kill window (force)
+super + shift + q
+    bspc node -k
+
+########################################
+### FOCUS / SWITCHING
+########################################
+# Focus next/previous window on current desktop
+alt + Tab
+    bspc node -f next.local.window
+alt + shift + Tab
+    bspc node -f prev.local.window
+
+# Focus next/previous desktop (cycle)
+super + Tab
+    bspc desktop -f next.local
+super + shift + Tab
+    bspc desktop -f prev.local
+
+# Focus the older/newer node in history
+super + grave
+    bspc node -f recent.!automatic
+
+# Focus the window in a direction (tiled)
+super + alt + {Left,Down,Up,Right}
+    bspc node -f {west,south,north,east}
+
+# Swap the window with the one in a direction (tiled)
+super + shift + {Left,Down,Up,Right}
+    bspc node -s {west,south,north,east}
+
+########################################
+### MOVE WINDOWS BETWEEN DESKTOPS
+########################################
+# Move window to previous/next desktop
+super + shift + bracketleft
+    bspc node -d prev.local --follow
+super + shift + bracketright
+    bspc node -d next.local --follow
+
+########################################
+### MOVE & RESIZE (floating windows)
+########################################
+# Move floating window
+super + {Left,Down,Up,Right}
+    bspc node -v {-40 0,0 40,0 -40,40 0}
+
+# Resize floating window
+super + ctrl + {Left,Down,Up,Right}
+    bspc node -z {left -40 0,right 40 0,top 0 -40,bottom 0 40}
+
+########################################
+### TILING STATES
+########################################
+# Toggle fullscreen
+super + f
+    bspc node -t ~fullscreen
+
+# Toggle floating / tiled
+super + shift + space
+    bspc node -t ~floating
+
+# Toggle monocle layout (one window fills the desktop)
+super + d
+    bspc desktop -l next
+
+# Center floating window
+super + c
+    W=$(xdotool getactivewindow); eval "$(xdotool getwindowgeometry --shell "$W")"; set -- $(xdotool getdisplaygeometry); xdotool windowmove "$W" $(( ($1 - WIDTH) / 2 )) $(( ($2 - HEIGHT) / 2 ))
+
+########################################
+### WORKSPACES 1–10
+########################################
+# Focus workspace
+super + {1,2,3,4,5,6,7,8,9,0}
+    bspc desktop -f ^{1,2,3,4,5,6,7,8,9,10}
+
+# Send focused window to workspace
+super + shift + {1,2,3,4,5,6,7,8,9,0}
+    bspc node -d ^{1,2,3,4,5,6,7,8,9,10} --follow
+
+########################################
+### LAUNCHERS
+########################################
+# Terminal
+super + Return
+    kitty
+
+# Rofi (app launcher)
+super + r
+    rofi -show drun -show-icons
+
+# Rofi window switcher (shows open apps)
+super + w
+    rofi -show window -show-icons
+
+# File manager
+super + e
+    thunar
+
+# Browser
+super + b
+    firefox
+
+# Clipboard history (CopyQ)
+super + v
+    copyq toggle
+
+########################################
+### MULTIMEDIA / VOLUME / BRIGHTNESS
+########################################
+XF86AudioLowerVolume
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+XF86AudioRaiseVolume
+    wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+XF86AudioMute
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+XF86AudioMicMute
+    wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+XF86MonBrightnessUp
+    brightnessctl -q set 5%+
+XF86MonBrightnessDown
+    brightnessctl -q set 5%-
+
+XF86AudioPlay
+    playerctl play-pause
+XF86AudioNext
+    playerctl next
+XF86AudioPrev
+    playerctl previous
+
+########################################
+### SCREENSHOT
+########################################
+# Full screenshot
+Print
+    flameshot full -p ~/Pictures/
+
+# Select area screenshot
+super + Print
+    flameshot gui
+
+########################################
+### LOCK SCREEN
+########################################
+super + l
+    i3lock -c 000000
+
+########################################
+### GAPS TOGGLE
+########################################
+super + g
+    bspc config window_gap $(( $(bspc config window_gap) == 0 ? 12 : 0 ))

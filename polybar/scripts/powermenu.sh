@@ -25,7 +25,7 @@ case $chosen in
         ;;
     Lock)
         if pgrep -u "$UID" -x bspwm >/dev/null; then
-            dm-tool lock            # LightDM greeter lock (no locker daemon under bspwm)
+            i3lock -c 000000        # same locker as super + l in sxhkdrc
         else
             loginctl lock-session   # KDE's screen locker listens for this
         fi
