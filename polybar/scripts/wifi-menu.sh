@@ -162,12 +162,6 @@ if [ -n "${INUSE[$ssid]+x}" ]; then
     exit 0
 fi
 
-if [[ $security == *802.1X* ]]; then
-    fail "$ssid uses enterprise login (802.1X). Set it up in Network settings."
-    open_settings
-    exit 0
-fi
-
 # ---------- saved network: use the stored password ----------
 if [ -n "${SAVED[$ssid]+x}" ]; then
     uuid=${SAVED[$ssid]}
@@ -178,6 +172,12 @@ if [ -n "${SAVED[$ssid]+x}" ]; then
     fi
     if [ "$secured" -eq 0 ]; then
         fail "Could not connect to $ssid (out of range or blocked?)"
+        exit 1
+    fi
+    if [[ $security == *802.1X* ]]; then
+        # enterprise login: username/password live in the profile, not a Wi-Fi password
+        fail "Could not connect to $ssid. Check its login in Network settings."
+        open_settings
         exit 1
     fi
     # stored password probably changed: ask once, update the saved profile, retry
@@ -193,6 +193,13 @@ if [ -n "${SAVED[$ssid]+x}" ]; then
 fi
 
 # ---------- new network ----------
+# enterprise networks (802.1X) need a username too: set those up in settings
+if [[ $security == *802.1X* ]]; then
+    fail "$ssid uses enterprise login (802.1X). Set it up in Network settings."
+    open_settings
+    exit 0
+fi
+
 if [ "$secured" -eq 1 ]; then
     pw=$(ask_password "$ssid") || exit 0
     notify "Connecting to $ssid…"
