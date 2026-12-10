@@ -1,5 +1,5 @@
 # sxhkd keybindings for bspwm (Tokyo Night polybar setup)
-# Reload this file: super + Escape    Reload bspwm: super + alt + r
+# Reload this file: super + Escape    Reload bspwm: super + alt + r  or  super + shift + r
 # Note: in sxhkd, { } in a command expand to alternatives, so commands avoid them.
 
 ########################################
@@ -12,6 +12,9 @@ super + Escape
 # Quit bspwm (log out) / reload bspwm
 super + alt + {q,r}
     bspc {quit,wm -r}
+
+super + shift + r
+    bspc wm -r
 
 # Close focused window (gracefully)
 super + q
@@ -26,9 +29,9 @@ super + shift + q
 ########################################
 # Focus next/previous window on current desktop
 alt + Tab
-    bspc node -f next.local.window
+    bspc node -f next.local.window.!hidden || bspc node -f first.local.window.!hidden
 alt + shift + Tab
-    bspc node -f prev.local.window
+    bspc node -f prev.local.window.!hidden || bspc node -f last.local.window.!hidden
 
 # Focus next/previous desktop (cycle)
 super + Tab
@@ -46,6 +49,12 @@ super + alt + {Left,Down,Up,Right}
 
 # Swap the window with the one in a direction (tiled)
 super + shift + {Left,Down,Up,Right}
+    bspc node -s {west,south,north,east}
+
+# Same, vim keys: focus / swap
+super + {h,j,k,l}
+    bspc node -f {west,south,north,east}
+super + shift + {h,j,k,l}
     bspc node -s {west,south,north,east}
 
 ########################################
@@ -76,12 +85,24 @@ super + f
     bspc node -t ~fullscreen
 
 # Toggle floating / tiled
-super + shift + space
+super + {shift + space,shift + f}
     bspc node -t ~floating
 
 # Toggle monocle layout (one window fills the desktop)
-super + d
+super + t
     bspc desktop -l next
+
+# Minimize the focused window
+super + m
+    bspc node -g hidden=on
+
+# Show desktop: hide every window on this desktop
+super + d
+    for n in $(bspc query -N -n '.local.window.!hidden'); do bspc node "$n" -g hidden=on; done
+
+# Bring back all hidden/minimized windows on this desktop
+super + shift + d
+    for n in $(bspc query -N -n '.local.window.hidden'); do bspc node "$n" -g hidden=off; done
 
 # Center floating window
 super + c
@@ -94,8 +115,8 @@ super + c
 super + {1,2,3,4,5,6,7,8,9,0}
     bspc desktop -f ^{1,2,3,4,5,6,7,8,9,10}
 
-# Send focused window to workspace
-super + shift + {1,2,3,4,5,6,7,8,9,0}
+# Send focused window to workspace (and follow it)
+super + {shift,ctrl} + {1,2,3,4,5,6,7,8,9,0}
     bspc node -d ^{1,2,3,4,5,6,7,8,9,10} --follow
 
 ########################################
@@ -125,6 +146,10 @@ super + b
 super + v
     copyq toggle
 
+# Emoji picker (needs the rofi emoji plugin)
+super + period
+    rofi -show emoji -modi emoji || notify-send "Emoji picker" "rofi emoji plugin not installed"
+
 ########################################
 ### MULTIMEDIA / VOLUME / BRIGHTNESS
 ########################################
@@ -152,19 +177,20 @@ XF86AudioPrev
 ########################################
 ### SCREENSHOT
 ########################################
-# Full screenshot
+# Select an area -> clipboard (maim; flameshot if maim isn't installed)
 Print
-    flameshot full -p ~/Pictures/
+    if command -v maim >/dev/null; then maim -s | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Copied to clipboard"; else flameshot gui --clipboard; fi
 
-# Select area screenshot
+# Full screen -> ~/Pictures/Screenshots
 super + Print
-    flameshot gui
+    mkdir -p ~/Pictures/Screenshots && f=~/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png && if command -v maim >/dev/null; then maim "$f"; else flameshot full -p "$f"; fi && notify-send "Screenshot saved" "$f"
 
 ########################################
 ### LOCK SCREEN
 ########################################
-super + l
-    i3lock -c 000000
+# (super + l is focus-right; betterlockscreen if installed, else i3lock)
+super + ctrl + l
+    if command -v betterlockscreen >/dev/null; then betterlockscreen -l dimblur; else i3lock -c 000000; fi
 
 ########################################
 ### GAPS TOGGLE
