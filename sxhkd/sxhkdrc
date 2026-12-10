@@ -88,12 +88,13 @@ super + f
 super + {shift + space,shift + f}
     bspc node -t ~floating
 
-# Toggle monocle layout (one window fills the desktop)
-super + t
+# Toggle monocle layout: focus into one window (it fills the desktop,
+# the others stay open behind it; alt + Tab flips between them)
+super + {m,t}
     bspc desktop -l next
 
-# Minimize the focused window
-super + m
+# Minimize the focused window (super + shift + d brings it back)
+super + shift + m
     bspc node -g hidden=on
 
 # Show desktop: hide every window on this desktop
