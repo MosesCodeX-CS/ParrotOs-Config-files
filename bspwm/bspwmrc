@@ -16,7 +16,7 @@ run_once() {   # run_once <process-name> <command...>
 }
 
 # MONITOR / DESKTOPS
-bspc monitor -d 1 2 3 4 5 6 7 8 9 10
+bspc monitor -d 1 2 3 4 5
 
 # WINDOW SETTINGS (Tokyo Night)
 bspc config border_width 2
