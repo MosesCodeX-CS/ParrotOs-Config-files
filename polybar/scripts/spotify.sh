@@ -37,6 +37,6 @@ elif [ -n "$TITLE" ]; then
 else
     text="Playing"
 fi
-[ ${#text} -gt 18 ] && text="${text:0:17}…"
+[ ${#text} -gt 10 ] && text="${text:0:9}…"
 
 echo "$ICON $text"
