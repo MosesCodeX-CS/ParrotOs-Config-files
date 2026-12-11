@@ -2,7 +2,7 @@
 # Active window as "<icon> App: title  <icon> N" where N = open windows.
 # Clicking the module (see config.ini) opens the rofi window switcher.
 
-MAX_TITLE=22
+MAX_TITLE=14
 
 # Windows that are part of the desktop/bar, not apps you'd switch to
 IGNORE='^(plasmashell|polybar|desktop_window|krunner)$'

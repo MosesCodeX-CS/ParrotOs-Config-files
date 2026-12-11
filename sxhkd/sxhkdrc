@@ -116,8 +116,13 @@ super + c
 super + {1,2,3,4,5,6,7,8,9,0}
     bspc desktop -f ^{1,2,3,4,5,6,7,8,9,10}
 
-# Send focused window to workspace (and follow it)
-super + {shift,ctrl} + {1,2,3,4,5,6,7,8,9,0}
+# Send focused window to workspace (and follow it).
+# Two separate bindings on purpose: one line with two { } lists would pair
+# the keys and desktops up in the wrong order.
+super + shift + {1,2,3,4,5,6,7,8,9,0}
+    bspc node -d ^{1,2,3,4,5,6,7,8,9,10} --follow
+
+super + ctrl + {1,2,3,4,5,6,7,8,9,0}
     bspc node -d ^{1,2,3,4,5,6,7,8,9,10} --follow
 
 ########################################
@@ -137,7 +142,7 @@ super + w
 
 # File manager
 super + e
-    thunar
+    dolphin
 
 # Browser
 super + b
