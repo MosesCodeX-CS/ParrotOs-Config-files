@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Polybar battery module.
 #   battery.sh          one line for the bar (colour by level, time left/to full)
-#                       + desktop warnings at 20/10/5% while discharging
+#                       + warnings at 20/10/5% while discharging: notification + sound,
+#                         and a centre-screen rofi box at 10% and 5%
 #   battery.sh --info   notification with health, cycles, power draw
 # Override for testing: BATTERY=BAT0, BAT_SYS=/some/fake/dir
 
@@ -65,6 +66,23 @@ if [ "$status" = "Discharging" ]; then
       notify-send -a battery -u "$urgency" -i battery-caution -r 91002 \
         "Battery low: $cap%" "${time_left:+About $time_left left. }Plug in the charger."
       echo "$t" > "$STATE"
+      # alert sound (silent if the output is muted)
+      sound=/usr/share/sounds/freedesktop/stereo/dialog-warning.oga
+      [ "$t" -le 10 ] && sound=/usr/share/sounds/freedesktop/stereo/dialog-error.oga
+      command -v paplay >/dev/null && setsid -f paplay "$sound" >/dev/null 2>&1
+      # 10% and 5%: centre-screen box on top of everything, until Enter/Esc
+      if [ "$t" -le 10 ] && command -v rofi >/dev/null && ! pgrep -f 'rofi -e Battery' >/dev/null; then
+        if [ "$t" -le 5 ]; then
+          msg="Battery $cap%: the laptop will save and sleep at 2%. Plug in now."
+        else
+          msg="Battery $cap%${time_left:+, about $time_left left}. Plug in the charger."
+        fi
+        setsid -f rofi -e "$msg" -theme-str \
+          'window { border: 3px; border-color: #f7768e; border-radius: 10px; width: 640px; height: 90px; background-color: #1a1b26; }
+           mainbox { children: [ textbox ]; background-color: #1a1b26; }
+           textbox { text-color: #f7768e; font: "JetBrainsMono Nerd Font Bold 14"; padding: 16px; horizontal-align: 0.5; background-color: #1a1b26; }' \
+          >/dev/null 2>&1
+      fi
       break
     fi
   done
