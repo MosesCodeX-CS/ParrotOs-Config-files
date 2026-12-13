@@ -148,9 +148,9 @@ super + e
 super + b
     firefox
 
-# Clipboard history (CopyQ)
+# Clipboard history (CopyQ); restarts the CopyQ server if it has died
 super + v
-    copyq toggle
+    ~/.config/polybar/scripts/clipboard.sh toggle
 
 # Emoji picker (needs the rofi emoji plugin)
 super + period
