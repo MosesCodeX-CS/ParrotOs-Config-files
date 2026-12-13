@@ -152,9 +152,9 @@ super + b
 super + v
     ~/.config/polybar/scripts/clipboard.sh toggle
 
-# Emoji picker (needs the rofi emoji plugin)
+# Emoji picker: search by name, copies and types the emoji (no rofi plugin needed)
 super + period
-    rofi -show emoji -modi emoji || notify-send "Emoji picker" "rofi emoji plugin not installed"
+    ~/.config/polybar/scripts/emoji-picker.sh
 
 ########################################
 ### MULTIMEDIA / VOLUME / BRIGHTNESS
