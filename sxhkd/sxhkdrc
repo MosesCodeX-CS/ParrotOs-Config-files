@@ -136,9 +136,9 @@ super + Return
 super + r
     rofi -show drun -show-icons
 
-# Rofi window switcher (shows open apps)
+# Window switcher (visible apps only; hidden ones stay out of the list)
 super + w
-    rofi -show window -show-icons
+    ~/.config/polybar/scripts/window-switcher.sh
 
 # File manager
 super + e
